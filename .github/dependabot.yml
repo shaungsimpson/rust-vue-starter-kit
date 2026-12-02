@@ -1,0 +1,23 @@
+version: 2
+
+updates:
+    - package-ecosystem: cargo
+      directory: /
+      target-branch: vue/0.x
+      schedule:
+          interval: weekly
+
+    - package-ecosystem: npm
+      directory: /
+      target-branch: vue/0.x
+      schedule:
+          interval: weekly
+      groups:
+          vue:
+              patterns: ['vue', 'vue-tsc', '@vitejs/plugin-vue', '@inertiajs/*']
+
+    - package-ecosystem: github-actions
+      directory: /
+      target-branch: vue/0.x
+      schedule:
+          interval: weekly
