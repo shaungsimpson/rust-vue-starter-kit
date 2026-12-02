@@ -1,14 +1,15 @@
 import inertia from '@inertiajs/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { wgslVitePlugin } from '@vgpu/wgsl/loader-vite';
-import react from '@vitejs/plugin-react';
+import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
     lint: {
         ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'target/**'],
-        options: { denyWarnings: true, typeAware: true, typeCheck: true },
+        // Type checking runs through vue-tsc, which understands single-file components.
+        options: { denyWarnings: true, typeAware: true },
     },
     fmt: {
         printWidth: 120,
@@ -18,13 +19,20 @@ export default defineConfig({
     },
     plugins: lazyPlugins(() => [
         laravel({
-            input: 'resources/js/app.tsx',
+            input: 'resources/js/app.ts',
             refresh: ['resources/views/**'],
             // The Rust server uses HTTP by default.
             detectTls: false,
         }),
         inertia(),
-        react(),
+        vue({
+            template: {
+                transformAssetUrls: {
+                    base: null,
+                    includeAbsolute: false,
+                },
+            },
+        }),
         tailwindcss(),
         wgslVitePlugin(),
     ]),
