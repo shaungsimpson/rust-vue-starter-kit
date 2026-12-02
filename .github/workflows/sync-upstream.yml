@@ -1,0 +1,43 @@
+name: Sync upstream
+
+on:
+    schedule:
+        - cron: '17 3 * * *'
+    workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+    group: upstream-sync
+    cancel-in-progress: false
+
+jobs:
+    sync:
+        name: Sync upstream
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+        env:
+            # A fine-grained token for this repository only. GITHUB_TOKEN can't push upstream
+            # changes to workflow files, and pull requests it opens don't trigger CI.
+            GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        steps:
+            - name: Require the sync token
+              run: |
+                  if [ -z "$GH_TOKEN" ]; then
+                      echo "::error::Add a SYNC_TOKEN repository secret. See the README's upstream synchronisation section."
+                      exit 1
+                  fi
+
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+                  token: ${{ secrets.SYNC_TOKEN }}
+
+            - name: Configure Git
+              run: |
+                  git config user.name 'github-actions[bot]'
+                  git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+            - name: Sync
+              run: .github/scripts/sync-upstream.sh
